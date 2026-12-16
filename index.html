@@ -4,105 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f6f5c">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rad+Bahn">
 <title>Rad + Bahn</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231f6f5c'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E🚲%3C/text%3E%3C/svg%3E">
-<style>
-  :root {
-    --bg: #f4f6f5; --card: #fff; --text: #17201d; --muted: #5d6b66; --line: #dde3e0;
-    --accent: #1f6f5c; --accent-soft: #dcefe9; --warn: #a15c00; --danger: #b3261e;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #111615; --card: #1a2120; --text: #e8eeec; --muted: #9aa8a3; --line: #2c3634;
-      --accent: #5cc2a6; --accent-soft: #1f3a33; --warn: #e0a84a; --danger: #f2827a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
-  main { max-width: 520px; margin: 0 auto; padding: 16px; }
-  header { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 14px; }
-  h1 { font-size: 22px; margin: 0; }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 22px 0 8px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-  .iconbtn { width: 44px; height: 44px; border-radius: 12px; font-size: 20px; }
-  .iconbtn:active { background: var(--line); }
-
-  .route { position: relative; }
-  .place { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 56px 14px 14px; min-height: 64px; }
-  .place + .place { border-top: 1px solid var(--line); }
-  .place .lbl { font-size: 12px; color: var(--muted); display: block; }
-  .place .val { font-weight: 600; display: block; }
-  .place .val.empty { color: var(--muted); font-weight: 400; }
-  .place .sub { font-size: 13px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70vw; }
-  .swap { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: var(--accent-soft); color: var(--accent); }
-
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; min-height: 56px; }
-  .row + .row { border-top: 1px solid var(--line); }
-  .row .t { font-weight: 600; } .row .d { font-size: 13px; color: var(--muted); }
-  .switch { position: relative; width: 52px; height: 32px; flex: none; }
-  .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; z-index: 1; cursor: pointer; }
-  .switch span { position: absolute; inset: 0; background: var(--line); border-radius: 16px; transition: .15s; }
-  .switch span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: .15s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
-  .switch input:checked + span { background: var(--accent); }
-  .switch input:checked + span::after { left: 23px; }
-
-  .seg { display: flex; background: var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
-  .seg button { flex: 1; padding: 8px 6px; border-radius: 8px; font-size: 14px; }
-  .seg button.on { background: var(--card); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
-  input[type=datetime-local], input[type=text], input[type=number], input[type=search] {
-    font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
-  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-
-  .go { display: block; width: 100%; margin-top: 18px; padding: 16px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 700; font-size: 17px; }
-  @media (prefers-color-scheme: dark) { .go { color: #08201a; } }
-  .go:disabled { opacity: .45; }
-  .hint { font-size: 13px; color: var(--muted); margin: 8px 2px 0; }
-  .hint.warn { color: var(--warn); }
-
-  /* Sheets */
-  .sheet { position: fixed; inset: 0; background: var(--bg); z-index: 10; overflow-y: auto; display: none; }
-  .sheet.open { display: block; }
-  .sheet header { position: sticky; top: 0; background: var(--bg); padding: 12px 16px 8px; margin: 0; z-index: 1; padding-top: calc(12px + env(safe-area-inset-top)); }
-  .sheet .inner { max-width: 520px; margin: 0 auto; padding: 0 16px 40px; }
-  .item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; min-height: 58px; }
-  .item + .item { border-top: 1px solid var(--line); }
-  .item .ico { font-size: 22px; width: 30px; text-align: center; flex: none; }
-  .item .txt { flex: 1; min-width: 0; }
-  .item .n { font-weight: 600; display: block; }
-  .item .a { font-size: 13px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .item .a.missing { color: var(--warn); }
-  .item:active { background: var(--line); }
-  .small { font-size: 14px; color: var(--accent); font-weight: 600; padding: 8px 10px; border-radius: 8px; }
-  .small.danger { color: var(--danger); }
-  .field { padding: 12px 14px; } .field + .field { border-top: 1px solid var(--line); }
-  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-  .numrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
-  .numrow + .numrow { border-top: 1px solid var(--line); }
-  .numrow input { width: 90px; text-align: right; }
-  .chosen { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
-  .emoji-pick { display: flex; flex-wrap: wrap; gap: 6px; }
-  .emoji-pick button { font-size: 22px; width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line); }
-  .emoji-pick button.on { border-color: var(--accent); background: var(--accent-soft); }
-  .toolbar { display: flex; gap: 10px; margin-top: 14px; }
-  .toolbar button { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-weight: 600; }
-  .toolbar button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  @media (prefers-color-scheme: dark) { .toolbar button.primary { color: #08201a; } }
-  .spin { color: var(--muted); font-size: 14px; padding: 12px 14px; }
-</style>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<main>
-  <header>
+
+<!-- ============ Suche ============ -->
+<main id="scrSearch">
+  <header class="top">
     <h1>🚲 Rad + Bahn</h1>
     <div>
-      <button class="iconbtn" id="btnFavs" title="Orte verwalten" aria-label="Orte verwalten">⭐</button>
-      <button class="iconbtn" id="btnSettings" title="Einstellungen" aria-label="Einstellungen">⚙️</button>
+      <button class="iconbtn" id="btnFavs" aria-label="Meine Orte">⭐</button>
+      <button class="iconbtn" id="btnSettings" aria-label="Einstellungen">⚙️</button>
     </div>
   </header>
 
@@ -113,16 +33,23 @@
   </div>
 
   <h2>Wann</h2>
-  <div class="card" style="padding:12px 14px">
+  <div class="card pad">
     <div class="seg" id="timeMode">
       <button data-v="now">Jetzt</button><button data-v="dep">Abfahrt</button><button data-v="arr">Ankunft</button>
     </div>
-    <input type="datetime-local" id="timeInput" style="margin-top:10px; display:none">
+    <div id="timeBox" hidden>
+      <div class="days" id="dayChips"></div>
+      <div class="timerow">
+        <button class="stepbtn" id="tMinus" aria-label="15 Minuten früher">−15</button>
+        <input type="time" id="timeInput" aria-label="Uhrzeit">
+        <button class="stepbtn" id="tPlus" aria-label="15 Minuten später">+15</button>
+      </div>
+    </div>
   </div>
 
   <h2>Unterwegs mit</h2>
   <div class="card">
-    <div class="row"><div><div class="t">🚲 Leihrad (MyRadl)</div><div class="d">Für erste &amp; letzte Meile und direkt</div></div>
+    <div class="row"><div><div class="t">🚲 Leihrad</div><div class="d" id="rentalDesc"></div></div>
       <label class="switch"><input type="checkbox" id="tRental"><span></span></label></div>
     <div class="row"><div><div class="t">🚴 Eigenes Fahrrad</div><div class="d" id="bikeDesc"></div></div>
       <label class="switch"><input type="checkbox" id="tBike"><span></span></label></div>
@@ -134,23 +61,48 @@
   <p class="hint" id="goHint"></p>
 </main>
 
-<!-- Ort wählen -->
-<section class="sheet" id="pickSheet" aria-modal="true">
-  <header><button class="iconbtn" data-close aria-label="Zurück">←</button><strong id="pickTitle">Ort wählen</strong><span style="width:44px"></span></header>
+<!-- ============ Ergebnisse ============ -->
+<section class="layer screen" id="scrResults">
+  <header class="bar">
+    <button class="iconbtn" data-back aria-label="Zurück">←</button>
+    <div class="bartxt"><strong id="resTitle"></strong><span id="resSub"></span></div>
+    <button class="iconbtn" id="resRefresh" aria-label="Aktualisieren">⟳</button>
+  </header>
+  <div class="inner" id="resList"></div>
+</section>
+
+<!-- ============ Verbindungsdetails ============ -->
+<section class="layer screen" id="scrDetail">
+  <div class="mapwrap" id="mapWrap">
+    <div id="map"></div>
+    <button class="iconbtn mapback" data-back aria-label="Zurück">←</button>
+    <div class="mapbtns">
+      <button class="iconbtn mapbtn" id="btnLocate" aria-label="Mein Standort">◎</button>
+      <button class="iconbtn mapbtn" id="btnFit" aria-label="Ganze Route zeigen">⤢</button>
+      <button class="iconbtn mapbtn" id="btnBig" aria-label="Karte vergrößern">↕</button>
+    </div>
+    <div class="locmsg" id="locMsg" hidden></div>
+  </div>
+  <div class="inner detbody" id="detBody"></div>
+</section>
+
+<!-- ============ Ort wählen ============ -->
+<section class="layer sheet" id="pickSheet">
+  <header class="bar"><button class="iconbtn" data-back aria-label="Zurück">←</button><div class="bartxt"><strong id="pickTitle">Ort wählen</strong></div><span class="iconbtn"></span></header>
   <div class="inner">
     <input type="search" id="pickSearch" placeholder="Adresse oder Haltestelle suchen …" autocomplete="off">
-    <div class="card" id="pickResults" style="margin-top:10px; display:none"></div>
+    <div class="card" id="pickResults" hidden></div>
+    <div class="card" style="margin-top:12px">
+      <button class="item" id="pickGps"><span class="ico">📍</span><span class="txt"><span class="n">Mein Standort</span><span class="a">Wird bei jeder Suche neu ermittelt</span></span></button>
+    </div>
     <h2>Meine Orte</h2>
     <div class="card" id="pickFavs"></div>
-    <div class="card" style="margin-top:10px">
-      <button class="item" id="pickGps"><span class="ico">📍</span><span class="txt"><span class="n">Mein aktueller Standort</span></span></button>
-    </div>
   </div>
 </section>
 
-<!-- Orte verwalten -->
-<section class="sheet" id="favSheet" aria-modal="true">
-  <header><button class="iconbtn" data-close aria-label="Zurück">←</button><strong>Meine Orte</strong><span style="width:44px"></span></header>
+<!-- ============ Orte verwalten ============ -->
+<section class="layer sheet" id="favSheet">
+  <header class="bar"><button class="iconbtn" data-back aria-label="Zurück">←</button><div class="bartxt"><strong>Meine Orte</strong></div><span class="iconbtn"></span></header>
   <div class="inner">
     <div class="card" id="favList"></div>
     <div class="toolbar"><button class="primary" id="favAdd">+ Ort hinzufügen</button></div>
@@ -160,37 +112,37 @@
   </div>
 </section>
 
-<!-- Ort bearbeiten -->
-<section class="sheet" id="editSheet" aria-modal="true">
-  <header><button class="iconbtn" data-close aria-label="Zurück">←</button><strong id="editTitle">Ort bearbeiten</strong><span style="width:44px"></span></header>
+<!-- ============ Ort bearbeiten ============ -->
+<section class="layer sheet" id="editSheet">
+  <header class="bar"><button class="iconbtn" data-back aria-label="Zurück">←</button><div class="bartxt"><strong id="editTitle">Ort bearbeiten</strong></div><span class="iconbtn"></span></header>
   <div class="inner">
     <div class="card">
       <div class="field"><label for="editName">Name</label><input type="text" id="editName" placeholder="z. B. Oma, Kletterhalle …"></div>
       <div class="field"><label>Symbol</label><div class="emoji-pick" id="editEmoji"></div></div>
       <div class="field"><label for="editSearch">Adresse oder Haltestelle</label>
         <input type="search" id="editSearch" placeholder="Suchen …" autocomplete="off">
-        <div id="editChosen" class="chosen" style="display:none"></div>
+        <div id="editChosen" class="chosen" hidden></div>
       </div>
     </div>
-    <div class="card" id="editResults" style="margin-top:10px; display:none"></div>
+    <div class="card" id="editResults" hidden></div>
     <div class="toolbar"><button class="primary" id="editSave">Speichern</button></div>
-    <div class="toolbar"><button id="editDelete" style="color:var(--danger)">Ort löschen</button></div>
+    <div class="toolbar"><button id="editDelete" class="danger">Ort löschen</button></div>
   </div>
 </section>
 
-<!-- Einstellungen -->
-<section class="sheet" id="setSheet" aria-modal="true">
-  <header><button class="iconbtn" data-close aria-label="Zurück">←</button><strong>Einstellungen</strong><span style="width:44px"></span></header>
+<!-- ============ Einstellungen ============ -->
+<section class="layer sheet" id="setSheet">
+  <header class="bar"><button class="iconbtn" data-back aria-label="Zurück">←</button><div class="bartxt"><strong>Einstellungen</strong></div><span class="iconbtn"></span></header>
   <div class="inner">
     <h2>Maximale Zeit (Minuten)</h2>
     <div class="card">
-      <div class="numrow"><span>Erste Meile (zur Bahn)</span><input type="number" min="1" max="60" id="sPre"></div>
-      <div class="numrow"><span>Letzte Meile (von der Bahn)</span><input type="number" min="1" max="60" id="sPost"></div>
-      <div class="numrow"><span>Direktverbindung (ohne Bahn)</span><input type="number" min="1" max="120" id="sDirect"></div>
+      <div class="numrow"><span>Erste Meile (zur Bahn)</span><input type="number" inputmode="numeric" min="1" max="60" id="sPre"></div>
+      <div class="numrow"><span>Letzte Meile (von der Bahn)</span><input type="number" inputmode="numeric" min="1" max="60" id="sPost"></div>
+      <div class="numrow"><span>Direktverbindung (ohne Bahn)</span><input type="number" inputmode="numeric" min="1" max="120" id="sDirect"></div>
     </div>
     <h2>Geschwindigkeit</h2>
     <div class="card">
-      <div class="numrow"><span>Gehen (km/h)</span><input type="number" step="0.1" min="2" max="8" id="sWalk"></div>
+      <div class="numrow"><span>Gehen (km/h)</span><input type="text" inputmode="decimal" id="sWalk"></div>
     </div>
     <h2>Eigenes Fahrrad</h2>
     <div class="card">
@@ -201,330 +153,15 @@
     <div class="card">
       <div class="row"><div><div class="t">Nur MyRadl</div><div class="d">Aus: auch Call a Bike &amp; andere Anbieter</div></div>
         <label class="switch"><input type="checkbox" id="sOnlyMyRadl"><span></span></label></div>
-      <div class="row"><div><div class="t">Rückgabe-Regeln beachten</div><div class="d">Leihräder nur dort abgeben, wo es erlaubt ist (empfohlen)</div></div>
+      <div class="row"><div><div class="t">Leihräder innerhalb der Reise zurückgeben</div><div class="d">Nur dort abgeben, wo es erlaubt ist (empfohlen)</div></div>
         <label class="switch"><input type="checkbox" id="sReturn"><span></span></label></div>
     </div>
     <div class="toolbar"><button id="sReset">Auf Standard zurücksetzen</button></div>
+    <p class="hint">Verbindungsdaten: <a href="https://transitous.org" target="_blank" rel="noopener">Transitous</a> · Karte: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
   </div>
 </section>
 
-<script>
-'use strict';
-const API = 'https://api.transitous.org';
-const STORE = 'radbahn:v1';
-const EMOJIS = ['🏠','🎓','💼','🏋️','🛒','👵','❤️','🍻','⛰️','🚉','🏊','📍'];
-const DEFAULT_SETTINGS = { pre: 20, post: 20, direct: 40, walk: 4.7, bikePre: false, onlyMyRadl: true, respectReturn: true };
-const DEFAULT_FAVS = [
-  { id: 'home', name: 'Zuhause', emoji: '🏠' },
-  { id: 'uni', name: 'Uni', emoji: '🎓' },
-  { id: 'work', name: 'Arbeit', emoji: '💼' },
-  { id: 'gym', name: 'Sport', emoji: '🏋️' },
-];
-// Verkehrsmittel, die mit dem Deutschlandticket nutzbar sind (Nahverkehr)
-const DT_MODES = ['REGIONAL_RAIL', 'SUBURBAN', 'SUBWAY', 'TRAM', 'BUS', 'FERRY', 'FUNICULAR', 'AERIAL_LIFT'];
-
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-function load() {
-  try {
-    const d = JSON.parse(localStorage.getItem(STORE));
-    if (d && Array.isArray(d.favs)) {
-      d.settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
-      d.toggles = { rental: true, bike: true, dt: false, ...(d.toggles || {}) };
-      return d;
-    }
-  } catch (e) {}
-  return { favs: DEFAULT_FAVS.map((f) => ({ ...f })), settings: { ...DEFAULT_SETTINGS },
-           toggles: { rental: true, bike: true, dt: false }, from: null, to: null };
-}
-let S = load();
-function save() { localStorage.setItem(STORE, JSON.stringify(S)); }
-
-let timeMode = 'now';
-
-/* ---------- Hauptseite ---------- */
-function placeText(p) {
-  if (!p) return { val: 'Ort wählen …', sub: '', empty: true };
-  if (p.favId) {
-    const f = S.favs.find((x) => x.id === p.favId);
-    if (f) return { val: `${f.emoji || '📍'} ${f.name}`, sub: f.label || 'Adresse fehlt noch', empty: false, missing: !f.lat };
-  }
-  return { val: p.name, sub: p.sub || '', empty: false };
-}
-function resolve(p) {
-  if (!p) return null;
-  if (p.favId) {
-    const f = S.favs.find((x) => x.id === p.favId);
-    if (!f || f.lat == null) return null;
-    return { lat: f.lat, lon: f.lon, name: f.name };
-  }
-  return p.lat != null ? p : null;
-}
-function render() {
-  for (const k of ['from', 'to']) {
-    const t = placeText(S[k]);
-    const v = $(k + 'Val');
-    v.textContent = t.val; v.classList.toggle('empty', t.empty);
-    $(k + 'Sub').textContent = t.sub;
-    $(k + 'Sub').style.color = t.missing ? 'var(--warn)' : '';
-  }
-  $('tRental').checked = S.toggles.rental;
-  $('tBike').checked = S.toggles.bike;
-  $('tDT').checked = S.toggles.dt;
-  $('bikeDesc').textContent = S.settings.bikePre
-    ? 'Direkt oder zur ersten Station (abstellen)'
-    : 'Nur für die ganze Strecke direkt';
-  document.querySelectorAll('#timeMode button').forEach((b) => b.classList.toggle('on', b.dataset.v === timeMode));
-  $('timeInput').style.display = timeMode === 'now' ? 'none' : 'block';
-
-  const a = resolve(S.from), b = resolve(S.to);
-  let hint = '';
-  if (S.from && !a) hint = 'Für den Start ist noch keine Adresse eingetragen. Tippe auf ⭐, um sie zu ergänzen.';
-  else if (S.to && !b) hint = 'Für das Ziel ist noch keine Adresse eingetragen. Tippe auf ⭐, um sie zu ergänzen.';
-  $('goHint').textContent = hint;
-  $('goHint').classList.toggle('warn', !!hint);
-  $('go').disabled = !(a && b);
-}
-
-function buildUrl() {
-  const a = resolve(S.from), b = resolve(S.to);
-  const st = S.settings, tg = S.toggles;
-  const p = new URLSearchParams();
-  p.set('fromPlace', `${a.lat},${a.lon}`); p.set('fromName', a.name);
-  p.set('toPlace', `${b.lat},${b.lon}`); p.set('toName', b.name);
-
-  if (timeMode !== 'now' && $('timeInput').value) {
-    p.set('time', new Date($('timeInput').value).toISOString());
-    if (timeMode === 'arr') p.set('arriveBy', 'true');
-  }
-
-  const pre = ['WALK'], post = ['WALK'], direct = ['WALK'];
-  if (tg.bike) { direct.push('BIKE'); if (st.bikePre) pre.push('BIKE'); }
-  if (tg.rental) { pre.push('RENTAL'); post.push('RENTAL'); direct.push('RENTAL'); }
-  p.set('preTransitModes', pre.join(','));
-  p.set('postTransitModes', post.join(','));
-  p.set('directModes', direct.join(','));
-  if (tg.rental) {
-    for (const k of ['preTransit', 'postTransit', 'direct']) {
-      p.set(`${k}RentalFormFactors`, 'BICYCLE');
-      if (st.onlyMyRadl) p.set(`${k}RentalProviderGroups`, 'MyRadl');
-    }
-    if (!st.respectReturn) {
-      p.set('ignorePreTransitRentalReturnConstraints', 'true');
-      p.set('ignorePostTransitRentalReturnConstraints', 'true');
-      p.set('ignoreDirectRentalReturnConstraints', 'true');
-    }
-  }
-  p.set('maxPreTransitTime', String(Math.round(st.pre * 60)));
-  p.set('maxPostTransitTime', String(Math.round(st.post * 60)));
-  p.set('maxDirectTime', String(Math.round(st.direct * 60)));
-  p.set('pedestrianSpeed', (st.walk / 3.6).toFixed(3));
-  if (tg.dt) p.set('transitModes', DT_MODES.join(','));
-  return `${API}/?${p.toString()}`;
-}
-
-$('go').onclick = () => { location.href = buildUrl(); };
-$('swap').onclick = () => { [S.from, S.to] = [S.to, S.from]; save(); render(); };
-$('tRental').onchange = (e) => { S.toggles.rental = e.target.checked; save(); render(); };
-$('tBike').onchange = (e) => { S.toggles.bike = e.target.checked; save(); render(); };
-$('tDT').onchange = (e) => { S.toggles.dt = e.target.checked; save(); render(); };
-document.querySelectorAll('#timeMode button').forEach((b) => b.onclick = () => {
-  timeMode = b.dataset.v;
-  if (timeMode !== 'now' && !$('timeInput').value) {
-    const d = new Date(Date.now() + 15 * 60000); d.setSeconds(0, 0);
-    $('timeInput').value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  }
-  render();
-});
-
-/* ---------- Sheets ---------- */
-function open(id) { $(id).classList.add('open'); $(id).scrollTop = 0; }
-function close(id) { $(id).classList.remove('open'); }
-document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => close(b.closest('.sheet').id));
-
-/* ---------- Suche (Transitous-Geocoder) ---------- */
-function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
-async function geocode(text) {
-  const u = `${API}/api/v1/geocode?language=de&place=48.137,11.575&text=${encodeURIComponent(text)}`;
-  const r = await fetch(u);
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return (await r.json()).slice(0, 8).map((x) => {
-    const area = (x.areas || []).find((a) => a.default) || (x.areas || []).find((a) => a.matched);
-    const street = x.street ? `${x.street}${x.houseNumber ? ' ' + x.houseNumber : ''}` : '';
-    let name = x.name, sub = [x.zip, area && area.name].filter(Boolean).join(' ');
-    if (x.type === 'ADDRESS' && street) name = street;
-    const icon = x.type === 'STOP' ? '🚉' : x.type === 'ADDRESS' ? '🏘️' : '📍';
-    return { name, sub, icon, lat: x.lat, lon: x.lon, label: sub ? `${name}, ${sub}` : name };
-  });
-}
-function searchInto(input, box, onPick) {
-  let seq = 0;
-  input.oninput = debounce(async () => {
-    const q = input.value.trim();
-    if (q.length < 3) { box.style.display = 'none'; return; }
-    const my = ++seq;
-    box.style.display = 'block'; box.innerHTML = '<div class="spin">Suche …</div>';
-    try {
-      const res = await geocode(q);
-      if (my !== seq) return;
-      if (!res.length) { box.innerHTML = '<div class="spin">Nichts gefunden.</div>'; return; }
-      box.innerHTML = '';
-      res.forEach((r) => {
-        const b = document.createElement('button'); b.className = 'item';
-        b.innerHTML = `<span class="ico">${r.icon}</span><span class="txt"><span class="n">${esc(r.name)}</span><span class="a">${esc(r.sub)}</span></span>`;
-        b.onclick = () => onPick(r);
-        box.appendChild(b);
-      });
-    } catch (e) {
-      if (my === seq) box.innerHTML = '<div class="spin">Suche gerade nicht erreichbar. Internet prüfen?</div>';
-    }
-  }, 350);
-}
-
-/* ---------- Ort wählen ---------- */
-let pickTarget = 'from';
-function openPick(which) {
-  pickTarget = which;
-  $('pickTitle').textContent = which === 'from' ? 'Von wo?' : 'Wohin?';
-  $('pickSearch').value = ''; $('pickResults').style.display = 'none';
-  const box = $('pickFavs'); box.innerHTML = '';
-  S.favs.forEach((f) => {
-    const b = document.createElement('button'); b.className = 'item';
-    b.innerHTML = `<span class="ico">${f.emoji || '📍'}</span><span class="txt"><span class="n">${esc(f.name)}</span>` +
-      `<span class="a ${f.lat == null ? 'missing' : ''}">${esc(f.label || 'Adresse fehlt noch – antippen zum Eintragen')}</span></span>`;
-    b.onclick = () => {
-      if (f.lat == null) { close('pickSheet'); openEdit(f.id, which); return; }
-      S[which] = { favId: f.id }; save(); render(); close('pickSheet');
-    };
-    box.appendChild(b);
-  });
-  open('pickSheet');
-}
-searchInto($('pickSearch'), $('pickResults'), (r) => {
-  S[pickTarget] = { name: r.name, sub: r.sub, lat: r.lat, lon: r.lon }; save(); render(); close('pickSheet');
-});
-$('pickGps').onclick = () => {
-  if (!navigator.geolocation) { alert('Standort wird von diesem Browser nicht unterstützt.'); return; }
-  $('pickGps').querySelector('.n').textContent = 'Standort wird ermittelt …';
-  navigator.geolocation.getCurrentPosition((pos) => {
-    S[pickTarget] = { name: 'Mein Standort', sub: '', lat: +pos.coords.latitude.toFixed(6), lon: +pos.coords.longitude.toFixed(6) };
-    $('pickGps').querySelector('.n').textContent = 'Mein aktueller Standort';
-    save(); render(); close('pickSheet');
-  }, () => {
-    $('pickGps').querySelector('.n').textContent = 'Mein aktueller Standort';
-    alert('Standort nicht verfügbar. Ist die Standortfreigabe erlaubt?');
-  }, { enableHighAccuracy: true, timeout: 15000 });
-};
-$('pickFrom').onclick = () => openPick('from');
-$('pickTo').onclick = () => openPick('to');
-
-/* ---------- Orte verwalten ---------- */
-function renderFavList() {
-  const box = $('favList'); box.innerHTML = '';
-  if (!S.favs.length) box.innerHTML = '<div class="spin">Noch keine Orte.</div>';
-  S.favs.forEach((f, i) => {
-    const row = document.createElement('div'); row.className = 'item';
-    row.innerHTML = `<span class="ico">${f.emoji || '📍'}</span><span class="txt"><span class="n">${esc(f.name)}</span>` +
-      `<span class="a ${f.lat == null ? 'missing' : ''}">${esc(f.label || 'Adresse fehlt noch')}</span></span>`;
-    const up = document.createElement('button'); up.className = 'small'; up.textContent = '▲'; up.disabled = i === 0;
-    up.setAttribute('aria-label', 'Nach oben');
-    up.onclick = () => { [S.favs[i - 1], S.favs[i]] = [S.favs[i], S.favs[i - 1]]; save(); renderFavList(); };
-    const ed = document.createElement('button'); ed.className = 'small'; ed.textContent = 'Bearbeiten';
-    ed.onclick = () => openEdit(f.id);
-    row.append(up, ed);
-    box.appendChild(row);
-  });
-}
-$('btnFavs').onclick = () => { renderFavList(); open('favSheet'); };
-$('favAdd').onclick = () => openEdit(null);
-
-let editing = null, editReturnTo = null;
-function openEdit(id, returnTo) {
-  editReturnTo = returnTo || null;
-  const f = id ? S.favs.find((x) => x.id === id) : null;
-  editing = f ? { ...f } : { id: 'f' + Date.now(), name: '', emoji: '📍', isNew: true };
-  $('editTitle').textContent = f ? 'Ort bearbeiten' : 'Neuer Ort';
-  $('editName').value = editing.name;
-  $('editSearch').value = ''; $('editResults').style.display = 'none';
-  $('editDelete').style.display = f ? 'block' : 'none';
-  renderEditChosen(); renderEmoji();
-  open('editSheet');
-}
-function renderEditChosen() {
-  const c = $('editChosen');
-  if (editing.lat != null) { c.style.display = 'block'; c.textContent = '✓ ' + editing.label; }
-  else c.style.display = 'none';
-}
-function renderEmoji() {
-  const box = $('editEmoji'); box.innerHTML = '';
-  EMOJIS.forEach((e) => {
-    const b = document.createElement('button'); b.textContent = e;
-    b.classList.toggle('on', editing.emoji === e);
-    b.onclick = () => { editing.emoji = e; renderEmoji(); };
-    box.appendChild(b);
-  });
-}
-searchInto($('editSearch'), $('editResults'), (r) => {
-  editing.lat = r.lat; editing.lon = r.lon; editing.label = r.label;
-  $('editResults').style.display = 'none'; $('editSearch').value = '';
-  renderEditChosen();
-});
-$('editSave').onclick = () => {
-  const name = $('editName').value.trim();
-  if (!name) { alert('Bitte einen Namen eingeben.'); return; }
-  const { isNew, ...f } = { ...editing, name };
-  const i = S.favs.findIndex((x) => x.id === f.id);
-  if (i >= 0) S.favs[i] = f; else S.favs.push(f);
-  if (editReturnTo && f.lat != null) S[editReturnTo] = { favId: f.id };
-  save(); renderFavList(); render(); close('editSheet');
-};
-$('editDelete').onclick = () => {
-  if (!confirm(`„${editing.name}“ wirklich löschen?`)) return;
-  S.favs = S.favs.filter((x) => x.id !== editing.id);
-  for (const k of ['from', 'to']) if (S[k] && S[k].favId === editing.id) S[k] = null;
-  save(); renderFavList(); render(); close('editSheet');
-};
-
-$('exportBtn').onclick = async () => {
-  const txt = JSON.stringify(S.favs);
-  try { await navigator.clipboard.writeText(txt); alert('Deine Orte wurden in die Zwischenablage kopiert. Füge sie z. B. in eine Notiz ein.'); }
-  catch (e) { prompt('Diesen Text kopieren und sicher aufbewahren:', txt); }
-};
-$('importBtn').onclick = () => {
-  const txt = prompt('Exportierten Text hier einfügen. Achtung: Ersetzt deine aktuellen Orte.');
-  if (!txt) return;
-  try {
-    const favs = JSON.parse(txt);
-    if (!Array.isArray(favs) || !favs.every((f) => f && f.id && f.name)) throw 0;
-    S.favs = favs; S.from = S.to = null; save(); renderFavList(); render();
-    alert(`${favs.length} Orte importiert.`);
-  } catch (e) { alert('Das sieht nicht nach einem gültigen Export aus.'); }
-};
-
-/* ---------- Einstellungen ---------- */
-const SET_FIELDS = { sPre: 'pre', sPost: 'post', sDirect: 'direct', sWalk: 'walk' };
-const SET_BOOLS = { sBikePre: 'bikePre', sOnlyMyRadl: 'onlyMyRadl', sReturn: 'respectReturn' };
-function renderSettings() {
-  for (const [id, k] of Object.entries(SET_FIELDS)) $(id).value = S.settings[k];
-  for (const [id, k] of Object.entries(SET_BOOLS)) $(id).checked = S.settings[k];
-}
-for (const [id, k] of Object.entries(SET_FIELDS)) $(id).onchange = (e) => {
-  const v = parseFloat(String(e.target.value).replace(',', '.'));
-  if (v > 0) { S.settings[k] = v; save(); render(); } else renderSettings();
-};
-for (const [id, k] of Object.entries(SET_BOOLS)) $(id).onchange = (e) => { S.settings[k] = e.target.checked; save(); render(); };
-$('sReset').onclick = () => { S.settings = { ...DEFAULT_SETTINGS }; save(); renderSettings(); render(); };
-$('btnSettings').onclick = () => { renderSettings(); open('setSheet'); };
-
-// Zurück-Taste (Android) schließt offene Fenster statt die App zu verlassen
-window.addEventListener('popstate', () => {
-  const o = [...document.querySelectorAll('.sheet.open')].pop();
-  if (o) { close(o.id); history.pushState(null, ''); }
-});
-history.pushState(null, '');
-
-render();
-</script>
+<script src="vendor/maplibre-gl.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>

@@ -1,7 +1,12 @@
 # Rad + Bahn
 
-Kleine Startseite für [Transitous](https://transitous.org): eigene Orte als Favoriten,
-Schalter für Leihrad (MyRadl), eigenes Fahrrad und Deutschlandticket.
-Die Routenberechnung übernimmt Transitous.
+Eigene Handy-App (Web-App) für Verbindungen mit ÖPNV, Fernverkehr/Fernbus, Leihrad (MyRadl) und eigenem Fahrrad.
+Die Routen berechnet [Transitous](https://transitous.org) im Hintergrund; Ergebnisse, Details und Karte zeigt die App selbst.
+
+- Eigene Orte als Favoriten, „Mein Standort“ wird bei jeder Suche neu ermittelt
+- Abfahrt/Ankunft mit Tagesauswahl, Schalter für Leihrad, eigenes Rad, Deutschlandticket
+- Karte mit Route, Live-Standort und Blickrichtung (Kompass)
 
 Gespeicherte Orte bleiben nur im Browser des eigenen Geräts.
+
+Karte: [MapLibre GL JS](https://maplibre.org) (BSD-3, `vendor/`), Kartendaten [OpenFreeMap](https://openfreemap.org) / © OpenStreetMap.
