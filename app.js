@@ -572,8 +572,10 @@ function stopName(pl, isStart, isEnd) {
   if (pl.name === 'END' || (isEnd && !pl.name)) return R && R.b ? R.b.name : 'Ziel';
   return pl.name || 'Abstellort';
 }
-function navUrl(pl, mode) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${pl.lat},${pl.lon}&travelmode=${mode}`;
+// geo:-Link: Android fragt, mit welcher Karten-App (z. B. Organic Maps, OsmAnd) geöffnet wird – kein Google
+function navLink(pl, name) {
+  const label = encodeURIComponent(name || 'Ziel');
+  return `<a class="act" href="geo:${pl.lat},${pl.lon}?q=${pl.lat},${pl.lon}(${label})">In Karten-App öffnen ↗</a>`;
 }
 function trackHtml(pl) {
   if (!pl.track && !pl.scheduledTrack) return '';
@@ -614,10 +616,10 @@ function renderDetail(it) {
       let hd = '', acts = '';
       if (l.mode === 'WALK') {
         hd = `🚶 ${fmtDur(l.duration)} zu Fuß${dist}`;
-        acts = `<a class="act" href="${esc(navUrl(l.to, 'walking'))}" target="_blank" rel="noopener">Navigation ↗</a>`;
+        acts = navLink(l.to, toName);
       } else if (l.mode === 'BIKE') {
         hd = `🚴 ${fmtDur(l.duration)} mit dem eigenen Rad${dist}`;
-        acts = `<a class="act" href="${esc(navUrl(l.to, 'bicycling'))}" target="_blank" rel="noopener">Navigation ↗</a>`;
+        acts = navLink(l.to, toName);
       } else if (l.mode === 'RENTAL') {
         const r = l.rental || {};
         const ebike = r.propulsionType && r.propulsionType !== 'HUMAN' ? ' (E-Bike)' : '';
@@ -626,7 +628,7 @@ function renderDetail(it) {
         hd += station;
         const uri = r.rentalUriAndroid || r.rentalUriWeb;
         if (uri) acts += `<a class="act" href="${esc(uri)}" target="_blank" rel="noopener">Rad ausleihen ↗</a>`;
-        acts += `<a class="act" href="${esc(navUrl(l.to, 'bicycling'))}" target="_blank" rel="noopener">Navigation ↗</a>`;
+        acts += navLink(l.to, toName);
       } else {
         hd = `${modeInfo(l.mode)[0]} ${fmtDur(l.duration)}${dist}`;
       }
@@ -637,7 +639,7 @@ function renderDetail(it) {
       else if (!nextIsTransit && legs[i + 1].mode !== l.mode) h += stopRow(l.endTime, l.scheduledEndTime, false, toName, c, '');
     }
   });
-  h += '</div><p class="note">Tippe auf einen Abschnitt, um ihn auf der Karte zu sehen. „Navigation“ öffnet Google Maps für den Weg dorthin.</p>';
+  h += '</div><p class="note">Tippe auf einen Abschnitt, um ihn auf der Karte zu sehen. „In Karten-App öffnen“ übergibt das Ziel an deine Navi-App (z. B. Organic Maps).</p>';
   $('detBody').innerHTML = h;
   $('detBody').scrollTop = 0;
   $('detBody').querySelectorAll('[data-leg]').forEach((el) => el.onclick = (e) => {
@@ -680,7 +682,7 @@ function ensureMap() {
     const finish = () => { if (done) return; done = true; setupLayers(); resolve(); };
     try {
       map = new maplibregl.Map({ container: 'map', style: MAP_STYLE, center: [11.575, 48.137], zoom: 12,
-        attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+        attributionControl: { compact: true }, dragRotate: true, pitchWithRotate: true });
     } catch (e) {
       // Gerät/Browser kann keine Karte zeichnen (kein WebGL) → Details trotzdem zeigen
       map = null;
@@ -688,7 +690,7 @@ function ensureMap() {
       locMsg('Die Karte kann auf diesem Gerät nicht angezeigt werden.');
       resolve(); return;
     }
-    map.touchZoomRotate.disableRotation();
+    map.on('rotate', updateNorth); map.on('pitch', updateNorth);
     map.on('load', finish);
     // Kartenstil nicht ladbar (offline) → einfache Fläche, Route trotzdem sichtbar
     map.on('error', () => { if (!done && !map.isStyleLoaded()) { map.setStyle(BLANK_STYLE); map.once('style.load', finish); } });
@@ -750,6 +752,14 @@ function focusLeg(i) {
   fitBoundsSafe(legBounds[i], true);
 }
 $('btnFit').onclick = () => fitRoute(true);
+// Kompass-Knopf: zeigt, wo Norden ist; Antippen richtet die Karte wieder nach Norden aus
+function updateNorth() {
+  if (!map) return;
+  const b = map.getBearing(), p = map.getPitch();
+  $('btnNorth').hidden = Math.abs(b) < 0.5 && p < 0.5;
+  $('northArrow').style.transform = `rotate(${-b}deg)`;
+}
+$('btnNorth').onclick = () => { if (map) map.easeTo({ bearing: 0, pitch: 0, duration: 400 }); };
 $('btnBig').onclick = () => {
   $('mapWrap').classList.toggle('big');
   setTimeout(() => { if (map) map.resize(); }, 220);
