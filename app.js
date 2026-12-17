@@ -6,7 +6,7 @@ const API = 'https://api.transitous.org';
 const MAP_STYLE = window.RB_MAP_STYLE || 'https://tiles.openfreemap.org/styles/liberty';
 const STORE = 'radbahn:v1';
 const EMOJIS = ['🏠', '🎓', '💼', '🏋️', '🛒', '👵', '❤️', '🍻', '⛰️', '🚉', '🏊', '📍'];
-const DEFAULT_SETTINGS = { pre: 20, post: 20, direct: 40, walk: 4.7, bikePre: false, onlyMyRadl: true, respectReturn: true };
+const DEFAULT_SETTINGS = { pre: 20, post: 20, direct: 40, walk: 4.7, bikePre: false, onlyMyRadl: true, respectReturn: true, voice: true };
 const DEFAULT_TOGGLES = { rental: true, bike: true, dt: false };
 const DEFAULT_FAVS = [
   { id: 'home', name: 'Zuhause', emoji: '🏠' },
@@ -34,6 +34,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isTransit = (l) => !STREET_MODES.includes(l.mode);
 const modeInfo = (m) => MODE_INFO[m] || MODE_INFO.OTHER;
+// Uhrzeit; RB_NOW nur für automatische Tests
+const nowMs = () => (window.RB_NOW ? window.RB_NOW() : Date.now());
 
 /* ================= Speicher ================= */
 function load() {
@@ -201,11 +203,15 @@ function swapLayer(id) {
   stack.push(id);
 }
 const back = () => history.back();
+let afterPop = null;
 window.addEventListener('popstate', () => {
-  const id = stack.pop();
-  if (!id) return;
-  $(id).classList.remove('open');
-  if (onClose[id]) onClose[id]();
+  const depth = (history.state && history.state.depth) || 0;
+  while (stack.length > depth) {
+    const id = stack.pop();
+    $(id).classList.remove('open');
+    if (onClose[id]) onClose[id]();
+  }
+  if (afterPop) { const f = afterPop; afterPop = null; f(); }
 });
 document.querySelectorAll('[data-back]').forEach((b) => b.onclick = back);
 
@@ -425,19 +431,21 @@ async function fetchPlan(params) {
 let R = null;          // aktuelles Suchergebnis
 let searchSeq = 0;
 $('go').onclick = () => startSearch();
-$('resRefresh').onclick = () => startSearch(true);
+$('resRefresh').onclick = () => startSearch(true, R && R.places);
 
-async function startSearch(again) {
+// places: {from, to} – Standard sind die Orte auf der Startseite
+async function startSearch(again, places) {
+  places = places || { from: S.from, to: S.to };
   const my = ++searchSeq;
   const when = T.mode === 'now' ? new Date() : new Date(T.date);
   const arriveBy = T.mode === 'arr';
-  R = { loading: true, status: (S.from && S.from.gps) || (S.to && S.to.gps) ? 'Standort wird ermittelt …' : 'Verbindungen werden gesucht …',
-    when, arriveBy, itins: [], direct: [] };
+  R = { loading: true, status: (places.from && places.from.gps) || (places.to && places.to.gps) ? 'Standort wird ermittelt …' : 'Verbindungen werden gesucht …',
+    when, arriveBy, itins: [], direct: [], places };
   if (!again) openLayer('scrResults');
   renderResults();
   try {
-    const a = await resolvePlace(S.from);
-    const b = await resolvePlace(S.to);
+    const a = await resolvePlace(places.from);
+    const b = await resolvePlace(places.to);
     if (my !== searchSeq) return;
     R.a = a; R.b = b; R.status = 'Verbindungen werden gesucht …'; renderResults();
     biasPos = `${a.lat.toFixed(3)},${a.lon.toFixed(3)}`;
@@ -513,7 +521,7 @@ function renderResults() {
   if (R.loading) { box.innerHTML = `<div class="spin big">${esc(R.status)}</div>`; return; }
   if (R.error) {
     box.innerHTML = `<div class="errbox"><p>${esc(R.error)}</p><div class="toolbar"><button class="primary" id="retry">Nochmal versuchen</button></div></div>`;
-    $('retry').onclick = () => startSearch(true);
+    $('retry').onclick = () => startSearch(true, R.places);
     return;
   }
   let h = '';
@@ -566,7 +574,8 @@ function lineName(l) {
 }
 
 /* ================= Verbindungsdetails ================= */
-let D = null; // angezeigte Verbindung
+let D = null;   // angezeigte Verbindung
+let NAV = null; // laufende Navigation (nav.js)
 function stopName(pl, isStart, isEnd) {
   if (pl.name === 'START' || (isStart && !pl.name)) return R && R.a ? R.a.name : 'Start';
   if (pl.name === 'END' || (isEnd && !pl.name)) return R && R.b ? R.b.name : 'Ziel';
@@ -593,7 +602,8 @@ function legColor(l) {
 function renderDetail(it) {
   const legs = it.legs, n = legs.length;
   let h = `<div class="dsum"><b>${timeHtml(legs[0].startTime, legs[0].scheduledStartTime, legs[0].realTime)} → ${timeHtml(legs[n - 1].endTime, legs[n - 1].scheduledEndTime, legs[n - 1].realTime)}</b>
-    <span class="dur">${fmtDur(it.duration)} · ${it.transfers === 0 ? 'ohne Umstieg' : it.transfers + '× Umsteigen'}</span></div><div class="legs">`;
+    <span class="dur">${fmtDur(it.duration)} · ${it.transfers === 0 ? 'ohne Umstieg' : it.transfers + '× Umsteigen'}</span></div>
+    <button class="navgo" id="navGo">▶ Fahrt starten</button><div class="legs">`;
   legs.forEach((l, i) => {
     const c = legColor(l);
     const fromName = stopName(l.from, i === 0, false);
@@ -642,6 +652,7 @@ function renderDetail(it) {
   h += '</div><p class="note">Tippe auf einen Abschnitt, um ihn auf der Karte zu sehen. „In Karten-App öffnen“ übergibt das Ziel an deine Navi-App (z. B. Organic Maps).</p>';
   $('detBody').innerHTML = h;
   $('detBody').scrollTop = 0;
+  $('navGo').onclick = () => startNav(it);
   $('detBody').querySelectorAll('[data-leg]').forEach((el) => el.onclick = (e) => {
     if (e.target.closest('a, summary, details')) return;
     focusLeg(+el.dataset.leg);
@@ -792,6 +803,7 @@ function stopTracking() {
 }
 function onFix(p) {
   lastFix = p.coords; locMsg('');
+  if (NAV) navFix(p.coords);
   if (!map || !window.maplibregl) return;
   if (!meMarker) {
     meEl = document.createElement('div'); meEl.className = 'me';
@@ -802,7 +814,7 @@ function onFix(p) {
   if (!meOnMap) { meMarker.addTo(map); meOnMap = true; }
   // Ohne Kompass: Bewegungsrichtung aus dem GPS nehmen
   if (!compassSeen && p.coords.heading != null && !isNaN(p.coords.heading) && (p.coords.speed || 0) > 0.7) setHeading(p.coords.heading);
-  if (follow) map.easeTo({ center: [p.coords.longitude, p.coords.latitude], duration: 500 });
+  if (follow && !NAV) map.easeTo({ center: [p.coords.longitude, p.coords.latitude], duration: 500 });
 }
 function onOrient(e) {
   let h = null;

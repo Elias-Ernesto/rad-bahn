@@ -6,6 +6,7 @@ Die Routen berechnet [Transitous](https://transitous.org) im Hintergrund; Ergebn
 - Eigene Orte als Favoriten, „Mein Standort“ wird bei jeder Suche neu ermittelt
 - Abfahrt/Ankunft mit Tagesauswahl, Schalter für Leihrad, eigenes Rad, Deutschlandticket
 - Karte mit Route, Live-Standort und Blickrichtung (Kompass)
+- Navigation über die ganze Kette (zu Fuß, Leihrad, Bahn) mit Sprachansagen, Umsteige-/Aussteige-Hinweisen und Neuberechnung bei Abweichung (`nav.js`)
 
 Gespeicherte Orte bleiben nur im Browser des eigenen Geräts.
 

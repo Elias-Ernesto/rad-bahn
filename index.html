@@ -83,6 +83,21 @@
       <button class="iconbtn mapbtn" id="btnBig" aria-label="Karte vergrößern">↕</button>
     </div>
     <div class="locmsg" id="locMsg" hidden></div>
+    <div class="navtop" id="navTop" hidden>
+      <div class="navico" id="navIco"></div>
+      <div class="navtxt"><div class="navbig" id="navBig"></div><div class="navmain" id="navMain"></div><div class="navsub" id="navSub"></div></div>
+    </div>
+  </div>
+  <div class="navpanel" id="navPanel">
+    <div class="navwarn" id="navWarn" hidden></div>
+    <div class="navnext" id="navNext"></div>
+    <div class="navrow">
+      <button class="iconbtn navstep" id="navPrev" aria-label="Vorheriger Abschnitt">◀</button>
+      <button class="navvoice" id="navVoice">🔊 Ansagen an</button>
+      <button class="iconbtn navstep" id="navNextBtn" aria-label="Nächster Abschnitt">▶</button>
+      <button class="navstop" id="navStop">Beenden</button>
+    </div>
+    <div class="navfoot"><span id="navFoot"></span><button class="navnew" id="navNewConn">⟳ Neue Verbindung ab hier</button></div>
   </div>
   <div class="inner detbody" id="detBody"></div>
 </section>
@@ -164,5 +179,6 @@
 
 <script src="vendor/maplibre-gl.js" defer></script>
 <script src="app.js" defer></script>
+<script src="nav.js" defer></script>
 </body>
 </html>
