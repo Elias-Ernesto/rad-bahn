@@ -6,7 +6,7 @@ const API = 'https://api.transitous.org';
 const MAP_STYLE = window.RB_MAP_STYLE || 'https://tiles.openfreemap.org/styles/liberty';
 const STORE = 'radbahn:v1';
 const EMOJIS = ['🏠', '🎓', '💼', '🏋️', '🛒', '👵', '❤️', '🍻', '⛰️', '🚉', '🏊', '📍'];
-const DEFAULT_SETTINGS = { pre: 20, post: 20, direct: 40, walk: 4.7, bikePre: false, onlyMyRadl: true, respectReturn: true, voice: true, bikePost: false };
+const DEFAULT_SETTINGS = { v: 2, pre: 20, post: 30, direct: 40, walk: 4.7, bikePre: false, onlyMyRadl: true, respectReturn: true, voice: true, bikePost: false };
 const DEFAULT_TOGGLES = { rental: true, bike: true, dt: false };
 const DEFAULT_FAVS = [
   { id: 'home', name: 'Zuhause', emoji: '🏠' },
@@ -42,7 +42,10 @@ function load() {
   try {
     const d = JSON.parse(localStorage.getItem(STORE));
     if (d && Array.isArray(d.favs)) {
-      d.settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
+      const old = d.settings || {};
+      // v2: letzte Meile Standard 30 statt 20 Minuten
+      if (!old.v && (old.post == null || old.post === 20)) old.post = 30;
+      d.settings = { ...DEFAULT_SETTINGS, ...old, v: DEFAULT_SETTINGS.v };
       d.toggles = { ...DEFAULT_TOGGLES, ...(d.toggles || {}) };
       return d;
     }
