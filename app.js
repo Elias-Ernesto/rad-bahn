@@ -6,7 +6,7 @@ const API = 'https://api.transitous.org';
 const MAP_STYLE = window.RB_MAP_STYLE || 'https://tiles.openfreemap.org/styles/liberty';
 const STORE = 'radbahn:v1';
 const EMOJIS = ['🏠', '🎓', '💼', '🏋️', '🛒', '👵', '❤️', '🍻', '⛰️', '🚉', '🏊', '📍'];
-const DEFAULT_SETTINGS = { pre: 20, post: 20, direct: 40, walk: 4.7, bikePre: false, onlyMyRadl: true, respectReturn: true, voice: true };
+const DEFAULT_SETTINGS = { pre: 20, post: 20, direct: 40, walk: 4.7, bikePre: false, onlyMyRadl: true, respectReturn: true, voice: true, bikePost: false };
 const DEFAULT_TOGGLES = { rental: true, bike: true, dt: false };
 const DEFAULT_FAVS = [
   { id: 'home', name: 'Zuhause', emoji: '🏠' },
@@ -167,7 +167,11 @@ function render() {
   $('tBike').checked = S.toggles.bike;
   $('tDT').checked = S.toggles.dt;
   $('rentalDesc').textContent = (S.settings.onlyMyRadl ? 'MyRadl' : 'Alle Anbieter') + ' · zur Bahn, von der Bahn und direkt';
-  $('bikeDesc').textContent = S.settings.bikePre ? 'Direkt oder bis zur ersten Station' : 'Für die ganze Strecke direkt';
+  const bp = [S.settings.bikePre && 'zur ersten Station', S.settings.bikePost && 'ab der letzten Station'].filter(Boolean);
+  $('bikeDesc').textContent = bp.length ? 'Direkt, ' + bp.join(' und ') : 'Für die ganze Strecke direkt';
+  $('sBikePre').checked = S.settings.bikePre;
+  $('sBikePost').checked = S.settings.bikePost;
+  $('bikeSubs1').hidden = $('bikeSubs2').hidden = !S.toggles.bike;
   const ok = placeReady(S.from) && placeReady(S.to);
   let hint = '';
   if (S.from && !placeReady(S.from)) hint = 'Für den Start ist noch keine Adresse eingetragen. Tippe auf ⭐, um sie zu ergänzen.';
@@ -180,6 +184,8 @@ $('swap').onclick = () => { [S.from, S.to] = [S.to, S.from]; save(); render(); }
 $('tRental').onchange = (e) => { S.toggles.rental = e.target.checked; save(); render(); };
 $('tBike').onchange = (e) => { S.toggles.bike = e.target.checked; save(); render(); };
 $('tDT').onchange = (e) => { S.toggles.dt = e.target.checked; save(); render(); };
+$('sBikePre').onchange = (e) => { S.settings.bikePre = e.target.checked; save(); render(); };
+$('sBikePost').onchange = (e) => { S.settings.bikePost = e.target.checked; save(); render(); };
 
 /* ================= Ebenen & Zurück-Taste ================= */
 const stack = [];
@@ -369,7 +375,7 @@ $('importBtn').onclick = () => {
 
 /* ================= Einstellungen ================= */
 const SET_FIELDS = { sPre: 'pre', sPost: 'post', sDirect: 'direct', sWalk: 'walk' };
-const SET_BOOLS = { sBikePre: 'bikePre', sOnlyMyRadl: 'onlyMyRadl', sReturn: 'respectReturn' };
+const SET_BOOLS = { sOnlyMyRadl: 'onlyMyRadl', sReturn: 'respectReturn' };
 function renderSettings() {
   for (const [id, k] of Object.entries(SET_FIELDS)) $(id).value = String(S.settings[k]).replace('.', ',');
   for (const [id, k] of Object.entries(SET_BOOLS)) $(id).checked = S.settings[k];
@@ -380,7 +386,10 @@ for (const [id, k] of Object.entries(SET_FIELDS)) $(id).onchange = (e) => {
   renderSettings();
 };
 for (const [id, k] of Object.entries(SET_BOOLS)) $(id).onchange = (e) => { S.settings[k] = e.target.checked; save(); render(); };
-$('sReset').onclick = () => { S.settings = { ...DEFAULT_SETTINGS }; save(); renderSettings(); render(); };
+$('sReset').onclick = () => {
+  const keep = { bikePre: S.settings.bikePre, bikePost: S.settings.bikePost, voice: S.settings.voice };
+  S.settings = { ...DEFAULT_SETTINGS, ...keep }; save(); renderSettings(); render();
+};
 $('btnSettings').onclick = () => { renderSettings(); openLayer('setSheet'); };
 
 /* ================= Verbindungssuche ================= */
@@ -393,7 +402,7 @@ function buildQuery(a, b, when, arriveBy, cursor) {
   if (arriveBy) p.set('arriveBy', 'true');
   if (cursor) p.set('pageCursor', cursor);
   const pre = ['WALK'], post = ['WALK'], direct = ['WALK'];
-  if (tg.bike) { direct.push('BIKE'); if (st.bikePre) pre.push('BIKE'); }
+  if (tg.bike) { direct.push('BIKE'); if (st.bikePre) pre.push('BIKE'); if (st.bikePost) post.push('BIKE'); }
   if (tg.rental) { pre.push('RENTAL'); post.push('RENTAL'); direct.push('RENTAL'); }
   p.set('preTransitModes', pre.join(','));
   p.set('postTransitModes', post.join(','));

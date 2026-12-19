@@ -211,3 +211,5 @@ button.item:active { background: var(--line); }
 .navstop { height: 44px; padding: 0 16px; border-radius: 12px; background: var(--danger); color: #fff; font-weight: 700; }
 .navfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .navnew { color: var(--accent); font-weight: 600; font-size: 13px; padding: 6px 0; }
+.row.subrow { padding-left: 34px; min-height: 48px; border-top-style: dashed; }
+.row.subrow .t { font-weight: 500; font-size: 15px; }
